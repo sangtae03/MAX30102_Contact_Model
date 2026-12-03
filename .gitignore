@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+data/
+contact_model.joblib
+data_pulse/
+data_external/
+external_data/
+pulse_model.joblib
+results/
+*.tmp
