@@ -11,3 +11,4 @@ pulse_model_pilot.joblib
 cnn_model.pt
 results/
 *.tmp
+profiles/
