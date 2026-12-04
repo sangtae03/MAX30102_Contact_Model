@@ -4,7 +4,10 @@ data/
 contact_model.joblib
 data_pulse/
 data_external/
+data_simulated/
 external_data/
 pulse_model.joblib
+pulse_model_pilot.joblib
+cnn_model.pt
 results/
 *.tmp

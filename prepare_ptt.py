@@ -4,7 +4,7 @@
 - 500 Hz 신호를 20샘플씩 평균해 25 Hz로 만든다. 우리 센서의 "100 SPS 4개 평균"과 같은 40 ms 평균 창이다.
 - 가속도로 움직임을 구해 라벨을 붙인다. 애매한 구간은 시퀀스를 건너뛰어 학습에서 제외한다.
   sit  + 움직임 작음 → pulse
-  walk/run + 움직임 큼 → poor_signal
+  walk/run + 움직임 큼 → motion (맥파 소실이 아닌 움직임. 오작동 STOP 검증용)
 
 이 데이터셋에는 맥파 약화·소실·비접촉 라벨이 없다.
 """
@@ -103,7 +103,7 @@ def stats(args):
 def convert(args):
     args.out.mkdir(parents=True, exist_ok=True)
     channel, red_channel = args.channel, args.red_channel
-    written = {"pulse": 0, "poor_signal": 0}
+    written = {"pulse": 0, "motion": 0}
     for header_path in sorted(args.src.glob("s*_*.hea")):
         header = read_header(header_path)
         subject, activity = header["name"].split("_")
@@ -123,7 +123,7 @@ def convert(args):
         if activity == "sit":
             state[calm] = "pulse"
         else:
-            state[shaking] = "poor_signal"
+            state[shaking] = "motion"
 
         rows = []
         for second in np.flatnonzero(state != ""):
@@ -143,7 +143,7 @@ def convert(args):
             written[label] += sum(1 for row in rows if row[0] == label)
         print(f"{path.name}: {len(rows) // TARGET_RATE}초 ({len(rows)}샘플)")
     print(f"저장 완료 {args.out}  pulse {written['pulse'] // TARGET_RATE}초, "
-          f"poor_signal {written['poor_signal'] // TARGET_RATE}초")
+          f"motion {written['motion'] // TARGET_RATE}초")
 
 
 def main():
@@ -158,7 +158,7 @@ def main():
     convert_parser.add_argument("--channel", default="pleth_2", help="IR로 사용할 채널(말단 마디)")
     convert_parser.add_argument("--red-channel", default="pleth_1")
     convert_parser.add_argument("--calm", type=float, required=True, help="이 값 이하의 초만 정지로 인정(g)")
-    convert_parser.add_argument("--shaking", type=float, required=True, help="이 값을 넘는 초를 신호 불량으로 인정(g)")
+    convert_parser.add_argument("--shaking", type=float, required=True, help="이 값을 넘는 초를 움직임으로 인정(g)")
     convert_parser.add_argument("--margin", type=int, default=2, help="움직임 전후로 제외할 초")
     convert_parser.add_argument("--records", nargs="*", help="예: s1_sit s2_walk (생략하면 전체)")
 

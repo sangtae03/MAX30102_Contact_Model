@@ -1,0 +1,5 @@
+-r requirements.txt
+# CPU용. Windows에서 PyPI의 torch는 CPU 빌드입니다.
+torch==2.15.0
+# GPU(NVIDIA)를 쓰려면 위 줄 대신 CUDA 빌드를 설치하세요:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu132 --extra-index-url https://pypi.org/simple
